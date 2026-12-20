@@ -89,20 +89,26 @@ pnpm smoke        # smoke test: host exports + client bundle contract (no browse
 DSH checks a bundle's declared `@deepseek-ai/dsh-*` `peerDependencies` against its own
 runtime version before loading it, so check out the tag that matches the DSH you run:
 
-| Tag | DSH runtime | `slots` service comes from |
-| --- | --- | --- |
-| `v1.1.0` | `0.2.0-rc.2` (0.2.x) | `@deepseek-ai/dsh-client-ui-renderer` |
-| `v1.0.0` | `0.1.0-rc.6` (0.1.x) | `@deepseek-ai/dsh-client-runtime` |
+| Tag | DSH runtime | Client runtime | `slots` service comes from |
+| --- | --- | --- | --- |
+| `v1.2.0` | `0.3.0-rc.4` (0.3.x) | React 19 | `@deepseek-ai/dsh-client-ui-renderer` |
+| `v1.1.0` | `0.2.0-rc.2` (0.2.x) | React 18 | `@deepseek-ai/dsh-client-ui-renderer` |
+| `v1.0.0` | `0.1.0-rc.6` (0.1.x) | React 18 | `@deepseek-ai/dsh-client-runtime` |
 
 ```sh
+git checkout v1.2.0    # for dsh 0.3.x
 git checkout v1.1.0    # for dsh 0.2.x
 git checkout v1.0.0    # for dsh 0.1.x
 ```
 
-Switching tags needs no rebuild: they differ only in the manifest
-(`peerDependencies`, `dsh.client.inject`, version) and in type-erased sources, so the
-emitted `lib/` bundle is the same. For development, run `pnpm install` after switching —
-`pnpm-lock.yaml` is kept per tag.
+DSH 0.3.x moved its client runtime to React 19, so `v1.2.0` declares
+`react@^19.3.1` and compiles against React 19 types; 0.3.x also dropped the
+`--dsw-specific-sidebar-nav-item-hover` theme token, which the skin no longer
+overrides. Running DSH 0.3.x itself needs Node `^24.22.3 || >=26.13.1`; the
+plugin's own build still needs only Node ≥ 22.13.
+
+After switching tags, run `pnpm install` and `pnpm build` once — `pnpm-lock.yaml`
+is kept per tag and the manifest's React/DSH ranges differ between lines.
 
 These `git checkout` steps apply to a **local clone mounted with `link:`**. There is no
 in-place "switch version" in `dsh plugin`: it forwards its arguments to pnpm, so changing
@@ -140,12 +146,12 @@ automatically.
 
 ```sh
 # 1. first attempt fails and prints the exact allowBuilds key it needs
-dsh plugin --profile web add github:YouHui1/dsh-image-skin#v1.1.0
+dsh plugin --profile web add github:YouHui1/dsh-image-skin#v1.2.0
 
 # 2. paste that key into ~/.dsh/profiles/web/pnpm-workspace.yaml, then retry
 #    allowBuilds:
 #      'dsh-image-skin@github:YouHui1/dsh-image-skin#<sha>': true
-dsh plugin --profile web add github:YouHui1/dsh-image-skin#v1.1.0
+dsh plugin --profile web add github:YouHui1/dsh-image-skin#v1.2.0
 ```
 
 The key must match what pnpm printed, **including the commit SHA**: pnpm resolves the tag

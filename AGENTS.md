@@ -6,8 +6,8 @@
 
 `dsh-image-skin` 是 DeepSeek Harness（DSH）的 **web 客户端插件**：设置一张背景图，并按图片配色自动派生一套主题（背景表面、文字、品牌色、边框、按钮、代码块、侧边栏）。**纯客户端**，host 半是空挂载点，不注册任何 host 服务/路由/工具。
 
-- 依赖的 DSH 版本基线：`@deepseek-ai/dsh-*@0.2.0-rc.2`、`@deepseek-ai/cordis@^4.0.1`、`react@^18`（都是 **peerDependencies**，运行时由 DSH web profile 提供，构建时外部化）。
-- **两代运行时的差异点**：`slots` 服务在 0.1.x 由 `@deepseek-ai/dsh-client-runtime` 提供，在 0.2.x 由 `@deepseek-ai/dsh-client-ui-renderer` 提供（该 runtime 包在 0.2.x 已不存在）；`@deepseek-ai/dsh-client-ui-slots` 两代都只是纯核心包（无 `dsh.client` 声明，不能作为 `dsh.client.inject` 目标）。插件用到的其余 API（`overrideTokens`/`register`/`setTheme`/`getTheme`、`slots.inject`/`slots.register`、`settings.section` 槽位、全部主题 token 名）两代一致，故适配只需改 manifest（peerDeps + `dsh.client.inject`），源码无需改动。
+- 依赖的 DSH 版本基线：`@deepseek-ai/dsh-*@0.3.0-rc.4`、`@deepseek-ai/cordis@~4.2.1`、`react@^19.3.1`（都是 **peerDependencies**，运行时由 DSH web profile 提供，构建时外部化；`@types/react` 同步为 `~19.3`）。
+- **三代运行时的差异点**：`slots` 服务在 0.1.x 由 `@deepseek-ai/dsh-client-runtime` 提供，0.2.x 起由 `@deepseek-ai/dsh-client-ui-renderer` 提供（该 runtime 包在 0.2.x 已不存在）；`@deepseek-ai/dsh-client-ui-slots` 三代都只是纯核心包（无 `dsh.client` 声明，不能作为 `dsh.client.inject` 目标）。0.3.x 把客户端运行时从 React 18 升到 React 19（peer 与 `@types/react` 跟着改，bundle 仍 external `react` / `react/jsx-runtime`）。插件用到的其余 API（`overrideTokens`/`register`/`setTheme`/`getTheme`、`slots.inject`/`slots.register`、`settings.section` 槽位）在 0.2.x/0.3.x 一致；0.3.0 移除了 `--dsw-specific-sidebar-nav-item-hover`，`theme.ts` 已不再覆盖它，其余主题 token 名保持。适配只需改 manifest（peerDeps + React 19 版本 + `dsh.client.inject`），源码仅清理了这个失效 token。
 
 ## 目录结构
 
@@ -66,12 +66,13 @@ pnpm test         # = pnpm smoke
 
 `loadState()` 对旧数据/缺字段补默认值（fit=cover、scrim=0、auto=false）。新增字段时**必须**在 `loadState()` 里给默认值，保持向后兼容。
 
-## 版本线与 tag（两代运行时并行）
+## 版本线与 tag（三代运行时并行）
 
+- `v1.2.0` —— dsh **0.3.x** 运行时线（peerDeps `^0.3.0-rc.4`，`react@^19.3.1`，`slots` 服务来自 `@deepseek-ai/dsh-client-ui-renderer`）。
+- `v1.1.0` —— dsh **0.2.x** 运行时线（peerDeps `^0.2.0-rc.2`，`react@^18.2.0`，`slots` 服务来自 `@deepseek-ai/dsh-client-ui-renderer`）。
 - `v1.0.0` —— dsh **0.1.x** 运行时线（peerDeps `^0.1.0-rc.6`，`slots` 服务来自 `@deepseek-ai/dsh-client-runtime`）。
-- `v1.1.0` —— dsh **0.2.x** 运行时线（peerDeps `^0.2.0-rc.2`，`slots` 服务来自 `@deepseek-ai/dsh-client-ui-renderer`）。
-- 两条线**互斥**：dsh 的兼容性门拿 `@deepseek-ai/dsh-*` peer 范围去比对**运行时版本**，同一份 manifest 不可能同时满足两代。选运行时就是选 tag。
-- 适配新运行时只需改 manifest（`peerDependencies` + `dsh.client.inject`），源码零改动；但 `devDependencies` 与 peer 同步改动后**必须**跑 `pnpm install` 重生成 `pnpm-lock.yaml`，因为 CI 用的是 `pnpm install --frozen-lockfile`。
+- 各条线**互斥**：dsh 的兼容性门拿 `@deepseek-ai/dsh-*` peer 范围去比对**运行时版本**，0.2.x 与 0.3.x 的 manifest 不可能同时满足两代。选运行时就是选 tag。
+- 适配新运行时基本只改 manifest（`peerDependencies` + React 版本 + `dsh.client.inject`）；但 `devDependencies` 与 peer 同步改动后**必须**跑 `pnpm install` 重生成 `pnpm-lock.yaml`，因为 CI 用的是 `pnpm install --frozen-lockfile`。
 
 ## 发布（当前不发布）
 
@@ -81,7 +82,7 @@ pnpm test         # = pnpm smoke
 - **从 GitHub 安装（`dsh plugin --profile web add github:YouHui1/dsh-image-skin#<tag>`）已实测可用**，但有一个必须先做的放行步骤：`lib/` 被 `.gitignore` 排除，所以 `package.json` 用 `"prepare": "pnpm build"` 让 pnpm 在抓取 git 依赖后构建。pnpm 11 默认拦截生命周期脚本，首次 `add` 会以 `ERR_PNPM_GIT_DEP_PREPARE_NOT_ALLOWED` 失败并打印**确切的 `allowBuilds` 键**，把它贴进 profile 的 `pnpm-workspace.yaml` 再重试即可（实测放行后 `prepare` 跑通 `pnpm install` + `pnpm build`，装出的副本含 `lib/index.js`、`lib/client.js`、`lib/types/`）。
   - 键必须**逐字含 commit SHA**：`dsh-image-skin@github:YouHui1/dsh-image-skin#<sha>: true`。仓库级键（如 `github:YouHui1/dsh-image-skin` 或 `git+file:///...`）实测**匹配不上**；换 tag / tag 被移动 → SHA 变化 → 需重新放行。
   - 这条通道要求安装机有 Node ≥ 22.13 且能访问注册表（`prepare` 里的 `pnpm install` 要拉 devDependencies）。
-- 版本切换只有"换依赖 spec"这一条路：`dsh plugin` 是 pnpm 转发器，**没有原地升级**。跨运行时线换 tag（0.1.x ↔ 0.2.x）会被兼容性门判为 `incompatible-version` 并回滚 `package.json`/`pnpm-lock.yaml`，只能换 tag 而不是授 `allow-version` 豁免。
+- 版本切换只有"换依赖 spec"这一条路：`dsh plugin` 是 pnpm 转发器，**没有原地升级**。跨运行时线换 tag（0.1.x ↔ 0.2.x ↔ 0.3.x）会被兼容性门判为 `incompatible-version` 并回滚 `package.json`/`pnpm-lock.yaml`，只能换 tag 而不是授 `allow-version` 豁免。
 
 ## 构建产物契约（冒烟脚本的校验点）
 

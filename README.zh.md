@@ -63,17 +63,21 @@ pnpm smoke        # 冒烟验证：host 导出 + client bundle 契约（无需�
 
 DSH 在加载 bundle 前，会拿它声明的 `@deepseek-ai/dsh-*` `peerDependencies` 与自身运行时版本比对，所以请切到与你在用的 DSH 对应的 tag：
 
-| Tag | DSH 运行时 | `slots` 服务来自 |
-| --- | --- | --- |
-| `v1.1.0` | `0.2.0-rc.2`（0.2.x） | `@deepseek-ai/dsh-client-ui-renderer` |
-| `v1.0.0` | `0.1.0-rc.6`（0.1.x） | `@deepseek-ai/dsh-client-runtime` |
+| Tag | DSH 运行时 | 客户端运行时 | `slots` 服务来自 |
+| --- | --- | --- | --- |
+| `v1.2.0` | `0.3.0-rc.4`（0.3.x） | React 19 | `@deepseek-ai/dsh-client-ui-renderer` |
+| `v1.1.0` | `0.2.0-rc.2`（0.2.x） | React 18 | `@deepseek-ai/dsh-client-ui-renderer` |
+| `v1.0.0` | `0.1.0-rc.6`（0.1.x） | React 18 | `@deepseek-ai/dsh-client-runtime` |
 
 ```sh
+git checkout v1.2.0    # 配 dsh 0.3.x
 git checkout v1.1.0    # 配 dsh 0.2.x
 git checkout v1.0.0    # 配 dsh 0.1.x
 ```
 
-切 tag 不需要重新构建：两个 tag 的差异只在 manifest（`peerDependencies`、`dsh.client.inject`、版本号）和被擦除的类型文件里，产出的 `lib/` bundle 相同。若要继续开发，切换后请跑一次 `pnpm install`——`pnpm-lock.yaml` 是按 tag 各自维护的。
+DSH 0.3.x 把客户端运行时升到了 React 19，所以 `v1.2.0` 声明 `react@^19.3.1` 并按 React 19 类型编译；0.3.x 同时移除了 `--dsw-specific-sidebar-nav-item-hover` 主题 token，皮肤已不再覆盖它。运行 DSH 0.3.x 本身需要 Node `^24.22.3 || >=26.13.1`；插件自身的构建仍只需 Node ≥ 22.13。
+
+切换 tag 后请跑一次 `pnpm install` 和 `pnpm build`——`pnpm-lock.yaml` 按 tag 各自维护，manifest 里的 React/DSH 版本范围也因线而异。
 
 上面这套 `git checkout` 只适用于**本地 clone + `link:` 挂载**。`dsh plugin` 没有"原地切换版本"这回事：它把参数原样转发给 pnpm，所以换版本就是换依赖 spec（在 profile 里 `pnpm add <spec>`，或 `remove` + `add`）。重启后加载新副本；git spec 的兼容性检查发生在 pnpm 跑完之后，不兼容的 tag 会被拒绝并回滚（见下）。
 
@@ -99,12 +103,12 @@ dsh plugin --profile web add link:<本仓库的绝对路径>
 
 ```sh
 # 1. 第一次会失败，并打印它需要的那个 allowBuilds 键
-dsh plugin --profile web add github:YouHui1/dsh-image-skin#v1.1.0
+dsh plugin --profile web add github:YouHui1/dsh-image-skin#v1.2.0
 
 # 2. 把打印出来的键贴进 ~/.dsh/profiles/web/pnpm-workspace.yaml，再重试
 #    allowBuilds:
 #      'dsh-image-skin@github:YouHui1/dsh-image-skin#<sha>': true
-dsh plugin --profile web add github:YouHui1/dsh-image-skin#v1.1.0
+dsh plugin --profile web add github:YouHui1/dsh-image-skin#v1.2.0
 ```
 
 键必须与 pnpm 打印的**完全一致（含 commit SHA）**：pnpm 会把 tag 解析成 commit，写成仓库级的 `github:YouHui1/dsh-image-skin` 是匹配不上的（实测被拒）。换 tag、或 tag 被移动，SHA 就变了，pnpm 会打印新键，需要重做第 1 步。`prepare` 跑的是 `pnpm build`，所以执行安装的机器需要 Node ≥ 22.13 并能访问注册表拉取 devDependencies。

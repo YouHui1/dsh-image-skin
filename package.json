@@ -1,6 +1,6 @@
 {
   "name": "dsh-image-skin",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "DSH web plugin: set a background image and adapt the theme colors (background + text + brand + borders) to the image palette.",
   "type": "module",
@@ -40,20 +40,20 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "~4.0.4",
-    "@deepseek-ai/dsh-client-locale": "^0.2.0-rc.2",
-    "@deepseek-ai/dsh-client-ui-renderer": "^0.2.0-rc.2",
-    "@deepseek-ai/dsh-client-ui-theme": "^0.2.0-rc.2",
-    "react": "^18.2.0"
+    "@deepseek-ai/cordis": "~4.2.1",
+    "@deepseek-ai/dsh-client-locale": "^0.3.0-rc.4",
+    "@deepseek-ai/dsh-client-ui-renderer": "^0.3.0-rc.4",
+    "@deepseek-ai/dsh-client-ui-theme": "^0.3.0-rc.4",
+    "react": "^19.3.1"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "~4.0.4",
-    "@deepseek-ai/dsh-client-locale": "^0.2.0-rc.2",
-    "@deepseek-ai/dsh-client-ui-renderer": "^0.2.0-rc.2",
-    "@deepseek-ai/dsh-client-ui-theme": "^0.2.0-rc.2",
-    "@types/react": "~18.3.1",
+    "@deepseek-ai/cordis": "~4.2.1",
+    "@deepseek-ai/dsh-client-locale": "^0.3.0-rc.4",
+    "@deepseek-ai/dsh-client-ui-renderer": "^0.3.0-rc.4",
+    "@deepseek-ai/dsh-client-ui-theme": "^0.3.0-rc.4",
+    "@types/react": "~19.3.2",
     "esbuild": "^0.25.0",
-    "react": "^18.2.0",
+    "react": "^19.3.1",
     "typescript": "^5.6.0"
   },
   "scripts": {
